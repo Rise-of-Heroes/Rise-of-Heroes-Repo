@@ -1,0 +1,28 @@
+{
+  "parent": "rise_of_heroes:first_quirk",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone_torch"
+    },
+    "title": {
+      "text": "Modo activado"
+    },
+    "description": {
+      "text": "Enciende un modo de tu quirk."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "rise_of_heroes:first_quirk",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "text": "Heroe de la gente"
+    },
+    "description": {
+      "text": "Llega a la reputacion de Heroe."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

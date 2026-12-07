@@ -1,0 +1,28 @@
+{
+  "parent": "rise_of_heroes:hero",
+  "display": {
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "text": "Amigo del pueblo"
+    },
+    "description": {
+      "text": "Una aldea que te venera te hace un regalo."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

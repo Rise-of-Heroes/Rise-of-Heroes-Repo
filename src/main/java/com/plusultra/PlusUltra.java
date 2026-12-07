@@ -7,7 +7,7 @@ import net.neoforged.fml.common.Mod;
 
 @Mod(PlusUltra.MODID)
 public class PlusUltra {
-    public static final String MODID = "plusultra";
+    public static final String MODID = "rise_of_heroes";
 
     public PlusUltra(IEventBus modBus) {
         ModAttachments.ATTACHMENTS.register(modBus);

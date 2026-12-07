@@ -1,0 +1,28 @@
+{
+  "parent": "rise_of_heroes:first_quirk",
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "text": "Columpio"
+    },
+    "description": {
+      "text": "Cuelgate de un bloque con un latigo o lengua."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

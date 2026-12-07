@@ -1,0 +1,28 @@
+{
+  "parent": "rise_of_heroes:lvl50",
+  "display": {
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "text": "Plus Ultra!"
+    },
+    "description": {
+      "text": "Llega al nivel maximo (100)."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

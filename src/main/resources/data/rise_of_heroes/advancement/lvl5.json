@@ -1,0 +1,28 @@
+{
+  "parent": "rise_of_heroes:first_quirk",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "text": "Aprendiz de heroe"
+    },
+    "description": {
+      "text": "Llega al nivel 5."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

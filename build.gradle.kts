@@ -1,3 +1,4 @@
+
 plugins {
     id("java-library")
     id("maven-publish")
@@ -13,13 +14,13 @@ object ModConfig {
     const val PARCHMENT_MAPPING_VERSION = "2024.11.17"
     const val LOADER_VERSION_RANGE = "[1,)"
 
-    const val MOD_ID = "plusultra"
-    const val MOD_NAME = "Plus Ultra"
+    const val MOD_ID = "rise_of_heroes"
+    const val MOD_NAME = "Beyond Plus Ultra"
     const val MOD_LICENSE = "All Rights Reserved"
     const val MOD_VERSION = "0.1.0"
     const val MOD_GROUP_ID = "com.plusultra"
     const val MOD_DISPLAY_URL = "https://example.com"
-    const val MOD_AUTHORS = "TuNombre"
+    const val MOD_AUTHORS = "RoninSht"
     const val MOD_DESCRIPTION = "Mod de heroes con quirks, niveles y skills"
 
     const val CURSEFORGE_PROJECT_ID = "0"
@@ -117,10 +118,9 @@ neoForge {
 }
 
 val localRuntime = configurations.create("localRuntime")
-configurations {
-    runtimeClasspath {
-        extendsFrom(localRuntime)
-    }
+
+configurations.runtimeClasspath {
+    extendsFrom(localRuntime)
 }
 
 dependencies {
@@ -141,6 +141,7 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "mod_authors" to ModConfig.MOD_AUTHORS,
         "mod_description" to ModConfig.MOD_DESCRIPTION
     )
+
     inputs.properties(replaceProperties)
 
     expand(replaceProperties)
@@ -154,7 +155,9 @@ sourceSets.main {
 
 neoForge.ideSyncTask(generateModMetadata)
 
-tasks.matching { it.name == "createMinecraftArtifacts" }.configureEach {
+tasks.matching {
+    it.name == "createMinecraftArtifacts"
+}.configureEach {
     dependsOn(generateModMetadata)
 }
 
