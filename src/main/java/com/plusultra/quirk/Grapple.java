@@ -1,6 +1,7 @@
 package com.plusultra.quirk;
 
 import com.plusultra.data.PlayerData;
+import com.plusultra.data.ModAttachments;
 import com.plusultra.network.RopePayload;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -29,7 +30,9 @@ import java.util.UUID;
 public class Grapple {
     public static final int WHIP = RopePayload.WHIP;
     public static final int TONGUE = RopePayload.TONGUE;
-    private static final int MAX_TICKS = 100;
+    public static final int SCARF = RopePayload.SCARF;
+    /** Un columpio dura casi indefinidamente (30 s); la recarga llega al tocar el suelo. */
+    private static final int MAX_TICKS = 600;
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
 
     private static final class State {
@@ -44,7 +47,42 @@ public class Grapple {
         }
     }
 
+    /** Jugadores en cadena de columpios: indice de la habilidad del latigo, hasta que tocan el suelo. */
+    private static final Map<UUID, Integer> CHAIN = new HashMap<>();
+
     public static boolean active(ServerPlayer p) { return ACTIVE.containsKey(p.getUUID()); }
+
+    /** Indice de la habilidad cuya cadena de columpios esta en curso (o -1). */
+    public static int chainIdx(ServerPlayer p) { return CHAIN.getOrDefault(p.getUUID(), -1); }
+
+    private static int findIdx(Quirk q, int kind) {
+        String key = kind == WHIP ? "Latigo" : kind == SCARF ? "Bufanda" : "Lengua";
+        for (int i = 0; q != null && i < q.abilities().size(); i++) {
+            if (q.ability(i).name().startsWith(key)) return i;
+        }
+        return -1;
+    }
+
+    /** Cada tick: al tocar el suelo tras columpiarte empieza la recarga de la habilidad. */
+    public static void tick(ServerPlayer p, PlayerData d) {
+        Integer idx = CHAIN.get(p.getUUID());
+        if (idx == null || ACTIVE.containsKey(p.getUUID()) || !p.onGround()) return;
+        CHAIN.remove(p.getUUID());
+        Quirk q = Quirks.get(d.getQuirk());
+        Ability a = q == null ? null : q.ability(idx);
+        if (a == null) return;
+        d.setCooldown(idx, p.level().getGameTime() + (long) (a.cooldownTicks() * d.cooldownFactor()));
+        p.displayClientMessage(Component.literal(a.name() + ": recargando"), true);
+    }
+
+    /** Los latigos negros y la bufanda no hieren: amarran (inmovilizan) al objetivo. */
+    private static boolean binds(int kind) { return kind == WHIP || kind == SCARF; }
+
+    /** Amarra a un enemigo durante "ticks": no se mueve. */
+    public static void bind(LivingEntity t, int ticks) {
+        t.addEffect(Fx.eff(MobEffects.MOVEMENT_SLOWDOWN, ticks, 7));
+        t.addEffect(Fx.eff(MobEffects.WEAKNESS, ticks, 1));
+    }
 
     /** Lanza el latigo: enemigo (atraer / lanzarte hacia el), bloque (columpio) o nada. */
     public static void whip(ServerPlayer p, PlayerData d, double range, int kind, double damage) {
@@ -59,7 +97,7 @@ public class Grapple {
         if (t != null) {
             Vec3 target = t.position().add(0, t.getBbHeight() / 2, 0);
             boolean zip = p.isShiftKeyDown();
-            showRope(p, kind, target, t.getId(), 3, zip ? 10 : 8);
+            showRope(p, kind, target, t.getId(), 3, zip ? 10 : (binds(kind) ? 70 : 8));
             Scheduler.later(3, () -> {
                 if (!t.isAlive() || !p.isAlive()) return;
                 if (zip) {
@@ -71,9 +109,10 @@ public class Grapple {
                     Vec3 pull = p.position().subtract(t.position()).normalize().scale(1.7);
                     t.setDeltaMovement(pull.x, 0.4, pull.z);
                     t.hurtMarked = true;
-                    t.addEffect(Fx.eff(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+                    if (binds(kind)) bind(t, 60);
+                    else t.addEffect(Fx.eff(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
                 }
-                t.hurt(p.damageSources().playerAttack(p), (float) (damage * d.powerMultiplier()));
+                if (!binds(kind)) t.hurt(p.damageSources().playerAttack(p), (float) (damage * d.powerMultiplier()));
                 Vfx.impact(l, target);
                 Vfx.sound(l, target, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.8f);
             });
@@ -96,7 +135,14 @@ public class Grapple {
     private static void start(ServerPlayer p, Vec3 anchor, int kind) {
         if (!p.isAlive()) return;
         State st = new State(anchor, p.getEyePosition().distanceTo(anchor), kind);
-        com.plusultra.quirk.Achievements.grant(p, p.getData(com.plusultra.data.ModAttachments.PLAYER_DATA), "swing");
+        PlayerData pd = p.getData(ModAttachments.PLAYER_DATA);
+        com.plusultra.quirk.Achievements.grant(p, pd, "swing");
+        // Mientras te columpias no hay recarga; empieza al tocar el suelo
+        int idx = findIdx(Quirks.get(pd.getQuirk()), kind);
+        if (idx >= 0) {
+            CHAIN.put(p.getUUID(), idx);
+            pd.setCooldown(idx, 0);
+        }
         ACTIVE.put(p.getUUID(), st);
         Vfx.sound(p, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8f, 1.4f);
         p.displayClientMessage(Component.literal("Colgado: agachate para soltarte y salir disparado"), true);
@@ -165,6 +211,7 @@ public class Grapple {
 
     /** Se llama al cambiar de quirk o morir. */
     public static void clear(ServerPlayer p) {
+        CHAIN.remove(p.getUUID());
         if (ACTIVE.remove(p.getUUID()) != null) showRope(p, WHIP, Vec3.ZERO, -1, 0, 0);
     }
 

@@ -103,7 +103,12 @@ public class PlusUltraCommand {
                         .requires(s -> s.hasPermission(2))
                         .then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000))
                                 .executes(ctx -> karma(ctx.getSource().getPlayerOrException(), ctx.getSource(),
-                                        IntegerArgumentType.getInteger(ctx, "amount"))))));
+                                        IntegerArgumentType.getInteger(ctx, "amount")))))
+                .then(Commands.literal("karmalock")
+                        .then(Commands.literal("on")
+                                .executes(ctx -> karmaLock(ctx.getSource().getPlayerOrException(), ctx.getSource(), true)))
+                        .then(Commands.literal("off")
+                                .executes(ctx -> karmaLock(ctx.getSource().getPlayerOrException(), ctx.getSource(), false)))));
         // Si ves esta linea en runs/client/logs/latest.log, los comandos SI se registraron.
         LogUtils.getLogger().info("[PlusUltra] Comandos /plusultra registrados");
     }
@@ -208,6 +213,15 @@ public class PlusUltraCommand {
         int rep = d.getVillageRep(key);
         src.sendSuccess(() -> Component.literal("Reputacion en esta aldea: " + rep + " (" + com.plusultra.event.Villages.label(rep)
                 + ")  |  Karma: " + Titles.karmaTitle(d.getKarma()) + " (" + d.getKarma() + ")"), false);
+        return 1;
+    }
+
+    private static int karmaLock(ServerPlayer p, CommandSourceStack src, boolean on) {
+        PlayerData d = p.getData(ModAttachments.PLAYER_DATA);
+        d.setKarmaLockEnabled(on);
+        src.sendSuccess(() -> Component.literal(on
+                ? "Bloqueo de karma ACTIVADO: al llegar a Heroe/Villano tu camino se fija."
+                : "Bloqueo de karma DESACTIVADO: puedes cambiar de bando libremente."), false);
         return 1;
     }
 

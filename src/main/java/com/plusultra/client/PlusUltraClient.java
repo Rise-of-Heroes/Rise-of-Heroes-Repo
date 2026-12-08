@@ -49,6 +49,10 @@ public class PlusUltraClient {
     public PlusUltraClient(IEventBus modBus) {
         modBus.addListener(PlusUltraClient::registerKeys);
         modBus.addListener(PlusUltraClient::registerLayers);
+        modBus.addListener(PlusUltraClient::registerWingsModel);
+        modBus.addListener(PlusUltraClient::addWingsLayer);
+        NeoForge.EVENT_BUS.addListener(WingsClient::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(WingsClient::onRenderPre);
         NeoForge.EVENT_BUS.addListener(PlusUltraClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(PlusUltraClient::onScreenInit);
         NeoForge.EVENT_BUS.addListener(RopeRenderer::onRender);
@@ -101,6 +105,19 @@ public class PlusUltraClient {
     }
 
     // ---------------- HUD ----------------
+    private static void registerWingsModel(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(WingsLayer.LAYER, WingsModel::create);
+    }
+
+    private static void addWingsLayer(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+        for (net.minecraft.client.resources.PlayerSkin.Model skin : net.minecraft.client.resources.PlayerSkin.Model.values()) {
+            Object r = event.getSkin(skin);
+            if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr) {
+                pr.addLayer(new WingsLayer(pr, event.getEntityModels()));
+            }
+        }
+    }
+
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(PlusUltra.MODID, "hud"),
                 (gfx, delta) -> renderHud(gfx));
@@ -134,7 +151,7 @@ public class PlusUltraClient {
 
         double maxE = Math.max(1, d.getMaxEnergy());
         double eFrac = Math.max(0, Math.min(1, d.getEnergy() / maxE));
-        double xpFrac = d.getLevel() >= PlayerData.MAX_LEVEL ? 1 : Math.min(1, (double) d.getXp() / d.xpToNext());
+        double xpFrac = d.getLevel() >= d.getMaxLevel() ? 1 : Math.min(1, (double) d.getXp() / d.xpToNext());
         int top = 0xFFB8F23C, bottom = 0xFF2E9E1A;               // verde de "vida"
         if (awakened) { top = 0xFFFFE680; bottom = 0xFFE09A00; }   // dorado al despertar
         if (eFrac < 0.25) { top = 0xFFFF6E6E; bottom = 0xFFB71C1C; }

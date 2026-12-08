@@ -24,19 +24,28 @@ public class Villages {
         return null;
     }
 
+    /** Rangos de la aldea: lado malo (Ladron, Amenaza, Hostil, Buscado), Neutral, lado bueno (Amable, Amigo, Heroe local, Heroe de la aldea). */
     public static String label(int rep) {
+        if (rep <= -80) return "Buscado";
         if (rep <= -60) return "Hostil";
-        if (rep <= -20) return "Desconfiada";
+        if (rep <= -40) return "Amenaza";
+        if (rep <= -20) return "Ladron";
         if (rep < 20) return "Neutral";
-        if (rep < 60) return "Amigable";
-        return "Te veneran";
+        if (rep < 40) return "Amable";
+        if (rep < 60) return "Amigo";
+        if (rep < 80) return "Heroe local";
+        return "Heroe de la aldea";
     }
 
     public static int color(int rep) {
+        if (rep <= -80) return 0xB71C1C;
         if (rep <= -60) return 0xFF5555;
-        if (rep <= -20) return 0xFFAA00;
+        if (rep <= -40) return 0xFF8A50;
+        if (rep <= -20) return 0xFFC107;
         if (rep < 20) return 0xCCCCCC;
-        if (rep < 60) return 0x55FF55;
+        if (rep < 40) return 0xC5E1A5;
+        if (rep < 60) return 0x66BB6A;
+        if (rep < 80) return 0x26C6DA;
         return 0xFFD54F;
     }
 

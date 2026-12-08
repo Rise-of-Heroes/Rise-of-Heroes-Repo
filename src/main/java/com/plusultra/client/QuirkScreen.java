@@ -64,7 +64,7 @@ public class QuirkScreen extends Screen {
     private static List<Skills.Skill> visibleSkills(PlayerData d) {
         List<Skills.Skill> list = new ArrayList<>();
         for (Skills.Skill s : Skills.ALL.values()) if (!s.quirk().isEmpty() && s.availableFor(d.getQuirk())) list.add(s);
-        for (Skills.Skill s : Skills.ALL.values()) if (s.quirk().isEmpty()) list.add(s);
+        for (Skills.Skill s : Skills.ALL.values()) if (s.quirk().isEmpty() && (!s.awakenedOnly() || d.isAwakened())) list.add(s);
         return list;
     }
 
@@ -216,7 +216,7 @@ public class QuirkScreen extends Screen {
         // Barras: XP y energia
         int bw = 120;
         int bx = left + PW - 8 - bw;
-        double xpFrac = d.getLevel() >= PlayerData.MAX_LEVEL ? 1 : Math.min(1, (double) d.getXp() / d.xpToNext());
+        double xpFrac = d.getLevel() >= d.getMaxLevel() ? 1 : Math.min(1, (double) d.getXp() / d.xpToNext());
         GuiStyle.bar(g, bx, top + 8, bw, 5, 3, xpFrac, 0xFFFFFFFF, 0xFFBBD7FF, 0xFF101820);
         g.drawString(font, "XP", bx - 14, top + 7, 0xFF9AA0B5, false);
         double maxE = Math.max(1, d.getMaxEnergy());

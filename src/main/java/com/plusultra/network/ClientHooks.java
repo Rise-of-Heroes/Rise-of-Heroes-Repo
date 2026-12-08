@@ -19,4 +19,9 @@ public class ClientHooks {
         if (FMLEnvironment.dist != Dist.CLIENT) return;
         com.plusultra.client.RopeRenderer.add(p);
     }
+
+    public static void wings(WingsPayload p) {
+        if (FMLEnvironment.dist != Dist.CLIENT) return;
+        com.plusultra.client.WingsClient.set(p.playerId(), p.on());
+    }
 }

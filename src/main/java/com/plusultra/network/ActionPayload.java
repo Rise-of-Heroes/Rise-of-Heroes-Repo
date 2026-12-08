@@ -19,6 +19,8 @@ public record ActionPayload(int action, int a, int b, String arg) implements Cus
     public static final int BUY_SKILL = 1;
     public static final int AWAKEN = 2;
     public static final int CHOOSE = 3;
+    /** Aleteo de las alas (gasta energia). */
+    public static final int FLAP = 4;
 
     public static final Type<ActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(PlusUltra.MODID, "action"));

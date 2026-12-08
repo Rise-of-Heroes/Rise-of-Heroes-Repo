@@ -16,6 +16,7 @@ public record RopePayload(int ownerId, int kind, double ax, double ay, double az
                           int targetId, int extend, int life) implements CustomPacketPayload {
     public static final int WHIP = 0;
     public static final int TONGUE = 1;
+    public static final int SCARF = 2;
 
     public static final Type<RopePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(PlusUltra.MODID, "rope"));

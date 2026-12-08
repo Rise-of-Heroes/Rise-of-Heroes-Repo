@@ -12,10 +12,11 @@ public class Quirks {
 
     static {
         // Requisitos: REQ[i] = indice de la tecnica que hay que dominar (usarla 10 veces) para desbloquear la i. -1 = ninguno.
-        add(DekuQuirk.create(), new int[]{-1, 0, 1, 1, 0, 2, 4, -1, 1, 8, 1, 2});
+        add(DekuQuirk.create(), new int[]{-1, 0, 1, 1, 0, 2, 4, -1, 1, 8, 1, 3, 2});
         add(ShotoQuirk.create(), new int[]{-1, -1, 0, 1, 0, 4, 3, 5, 6, 3, 7});
-        add(KatsukiQuirk.create(), new int[]{-1, 0, 0, 1, 0, 1, 2, 6, 5});
+        add(KatsukiQuirk.create(), new int[]{-1, 0, 0, 1, 0, 1, 2, 1, 6, 5});
         for (Quirk q : OtherQuirks.all()) add(q, new int[]{-1, 0, 0, 1, 2, 4});
+        for (Quirk q : HeroVillainQuirks.all()) add(q, new int[]{-1, 0, 0, 1, 2, 4});
     }
 
     /** Registra el quirk aplicando su arbol de requisitos entre tecnicas. */

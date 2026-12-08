@@ -4,6 +4,7 @@ import com.plusultra.data.ModAttachments;
 import com.plusultra.data.PlayerData;
 import com.plusultra.quirk.Ability;
 import com.plusultra.quirk.Achievements;
+import com.plusultra.quirk.Combos;
 import com.plusultra.quirk.Awakening;
 import com.plusultra.quirk.Overload;
 import com.plusultra.quirk.Quirk;
@@ -26,6 +27,7 @@ public class ModNetwork {
         registrar.playToServer(ActionPayload.TYPE, ActionPayload.STREAM_CODEC, ModNetwork::handleAction);
         registrar.playToClient(OpenScreenPayload.TYPE, OpenScreenPayload.STREAM_CODEC, ModNetwork::handleOpenScreen);
         registrar.playToClient(AnimationPayload.TYPE, AnimationPayload.STREAM_CODEC, (p, c) -> ClientHooks.animation(p));
+        registrar.playToClient(WingsPayload.TYPE, WingsPayload.STREAM_CODEC, (p, c) -> ClientHooks.wings(p));
         registrar.playToClient(RopePayload.TYPE, RopePayload.STREAM_CODEC, (p, c) -> ClientHooks.rope(p));
         registrar.playToClient(SyncDataPayload.TYPE, SyncDataPayload.STREAM_CODEC, ModNetwork::handleSync);
     }
@@ -63,6 +65,8 @@ public class ModNetwork {
             if (d.isToggleActive(idx)) {
                 Toggles.deactivate(player, d, idx, ability);
                 msg(player, ability.name() + ": DESACTIVADO");
+            } else if (Toggles.conflict(d, quirk, idx, ability) != null) {
+                msg(player, "Primero desactiva " + Toggles.conflict(d, quirk, idx, ability) + ".");
             } else if (!d.consumeEnergy(d.energyCost(ability))) {
                 msg(player, "Sin energia suficiente.");
             } else {
@@ -80,13 +84,19 @@ public class ModNetwork {
             msg(player, ability.name() + " en recarga (" + secs + "s)");
             return;
         }
-        if (!d.consumeEnergy(d.energyCost(ability))) {
+        boolean chainFree = com.plusultra.quirk.Grapple.chainIdx(player) == idx;
+        if (!chainFree && !d.consumeEnergy(d.energyCost(ability))) {
             msg(player, "Sin energia suficiente.");
             return;
         }
 
         d.setCooldown(idx, now + (long) (ability.cooldownTicks() * d.cooldownFactor()));
-        ability.action().use(player, d);
+        com.plusultra.quirk.FaJin.beforeUse(player, d, quirk, ability);
+        try {
+            ability.action().use(player, d);
+        } finally {
+            d.setPowerBoost(0);
+        }
         d.addUse(idx);
         Overload.onUse(player, d, ability);
         sync(player);
@@ -105,6 +115,7 @@ public class ModNetwork {
                 if (error != null) msg(player, error);
             }
             case ActionPayload.CHOOSE -> choose(player, d, p.arg());
+            case ActionPayload.FLAP -> { com.plusultra.quirk.Wings.flap(player, d); return; }
             default -> { }
         }
         sync(player);
@@ -140,6 +151,10 @@ public class ModNetwork {
         if (s == null) return;
         if (!s.availableFor(d.getQuirk())) {
             msg(player, "Esa skill es de otro quirk.");
+            return;
+        }
+        if (s.awakenedOnly() && !d.isAwakened()) {
+            msg(player, "Esa skill requiere el quirk despertado.");
             return;
         }
         if (d.getLevel() < s.minLevel()) {

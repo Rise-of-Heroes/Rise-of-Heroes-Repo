@@ -30,6 +30,10 @@ public final class Toggle {
     private final Strain strain;
     private final double strainPerSecond;
     private final ParticleOptions aura;
+    private boolean wings;
+    private String group = "";
+    private ParticleOptions lightning;
+    private int lightningArcs;
 
     public Toggle(double drainPerSecond, Strain strain, double strainPerSecond, ParticleOptions aura) {
         this.drainPerSecond = drainPerSecond;
@@ -48,6 +52,29 @@ public final class Toggle {
         return this;
     }
 
+    /** Marca el modo como "alas": dibuja alas y permite planear como con elitros. */
+    public Toggle wings() {
+        this.wings = true;
+        return this;
+    }
+
+    /** Modos del mismo grupo no se pueden tener activos a la vez. */
+    public Toggle group(String g) {
+        this.group = g;
+        return this;
+    }
+
+    /** Rayos alrededor del cuerpo mientras el modo esta activo. */
+    public Toggle lightning(ParticleOptions color, int arcs) {
+        this.lightning = color;
+        this.lightningArcs = arcs;
+        return this;
+    }
+
+    public String group() { return group; }
+    public ParticleOptions lightning() { return lightning; }
+    public int lightningArcs() { return lightningArcs; }
+    public boolean isWings() { return wings; }
     public List<Mod> mods() { return mods; }
     public List<Eff> effects() { return effects; }
     public double drainPerSecond() { return drainPerSecond; }

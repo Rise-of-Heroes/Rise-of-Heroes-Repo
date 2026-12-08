@@ -85,6 +85,23 @@ public class KatsukiQuirk {
                                 Vfx.sound(l, to, SoundEvents.GENERIC_EXPLODE, 1.0f, 0.9f);
                             });
                         }),
+                        ab("Propulsion explosiva", "Varias explosiones bajo tus pies te mantienen en el aire y te empujan hacia donde miras.", 14, 40, 150, Strain.HEAT, 20, (p, d) -> {
+                            if (p.onGround()) p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0));
+                            for (int i = 0; i < 7; i++) {
+                                Scheduler.later(i * 4, () -> {
+                                    Vec3 look = p.getLookAngle();
+                                    p.setDeltaMovement(look.x * 0.7, 0.42 + Math.max(0, look.y) * 0.3, look.z * 0.7);
+                                    p.hurtMarked = true;
+                                    p.fallDistance = 0;
+                                    Vec3 feet = p.position().add(0, 0.2, 0);
+                                    Vfx.burst(Vfx.level(p), ParticleTypes.EXPLOSION, feet, 1, 0.1, 0);
+                                    Vfx.burst(Vfx.level(p), ParticleTypes.FLAME, feet, 18, 0.3, 0.1);
+                                    Vfx.burst(Vfx.level(p), ParticleTypes.SMOKE, feet, 10, 0.3, 0.05);
+                                    Vfx.sound(p, SoundEvents.GENERIC_EXPLODE, 0.4f, 1.8f);
+                                    for (LivingEntity t : around(p, 3)) t.hurt(p.damageSources().playerAttack(p), (float) (3 * d.powerMultiplier()));
+                                });
+                            }
+                        }),
                         awakened("Stun Grenade Rain", "Lluvia de explosiones alrededor.", 22, 60, 220, Strain.HEAT, 30, (p, d) -> {
                             ServerLevel l = Vfx.level(p);
                             for (int i = 0; i < 8; i++) {

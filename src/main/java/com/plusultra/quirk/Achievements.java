@@ -38,6 +38,14 @@ public class Achievements {
         reg("villain", "Camino oscuro", "Llega a la reputacion de Villano.");
         reg("supreme", "Villano Supremo", "Llega a karma -1000.");
         reg("thief", "Manos largas", "Intenta robarle a un aldeano.");
+        reg("kh2", "Guardian de la ciudad", "Llega a karma 250 (Guardian).");
+        reg("kh3", "Campeon del pueblo", "Llega a karma 500 (Campeon).");
+        reg("kh4", "Heroe profesional", "Llega a karma 800 (Heroe): tu camino se fija.");
+        reg("kv2", "Forajido", "Llega a karma -250 (Forajido).");
+        reg("kv3", "Infame", "Llega a karma -500 (Infame).");
+        reg("kv4", "Villano temido", "Llega a karma -800 (Villano): tu camino se fija.");
+        reg("lvl150", "Mas alla del limite", "Llega al nivel 150 con el quirk despertado.");
+        reg("combo", "Encadenando", "Encadena 5 habilidades distintas en un combo.");
         reg("friend", "Amigo del pueblo", "Una aldea que te venera te hace un regalo.");
     }
 
@@ -81,5 +89,13 @@ public class Achievements {
         if (k >= 1000) grant(p, d, "no1");
         if (Titles.isVillain(k)) grant(p, d, "villain");
         if (k <= -1000) grant(p, d, "supreme");
+        if (k >= 250) grant(p, d, "kh2");
+        if (k >= 500) grant(p, d, "kh3");
+        if (k >= 800) grant(p, d, "kh4");
+        if (k <= -250) grant(p, d, "kv2");
+        if (k <= -500) grant(p, d, "kv3");
+        if (k <= -800) grant(p, d, "kv4");
+        if (lv >= 150) grant(p, d, "lvl150");
+        if (d.getComboCount() >= 5) grant(p, d, "combo");
     }
 }

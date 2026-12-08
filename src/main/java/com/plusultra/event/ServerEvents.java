@@ -59,6 +59,10 @@ public class ServerEvents {
         d.setEnergy(d.getEnergy() + d.regenPerTick());
         d.tickStrain();
         Toggles.tick(player, d);
+        com.plusultra.quirk.Combos.tick(player, d);
+        com.plusultra.quirk.Grapple.tick(player, d);
+        com.plusultra.quirk.FaJin.tick(player, d);
+        if (player.tickCount % 10 == 0) com.plusultra.quirk.DekuQuirk.dangerTick(player, d);
         if (player.tickCount % 20 == 0) {
             Announcer.tick(player, d);
             Achievements.check(player, d);

@@ -62,7 +62,7 @@ public class RopeRenderer {
             Entity owner = mc.level.getEntity(r.p.ownerId());
             if (owner == null) continue;
 
-            Vec3 a = owner.getPosition(pt).add(0, owner.getBbHeight() * 0.62, 0);
+            Vec3 a = origin(owner, r.p.kind(), pt);
             Vec3 b;
             Entity target = r.p.targetId() >= 0 ? mc.level.getEntity(r.p.targetId()) : null;
             if (target != null) b = target.getPosition(pt).add(0, target.getBbHeight() * 0.5, 0);
@@ -72,10 +72,52 @@ public class RopeRenderer {
             prog = 1 - (1 - prog) * (1 - prog); // frena al llegar
             Vec3 tip = a.add(b.subtract(a).scale(prog));
             draw(m, vc, cam, a, tip, r.p.kind(), r.p.life() > 30 && prog >= 1.0, age);
+            if (target != null && prog >= 1.0 && r.p.life() > 30 && r.p.kind() != RopePayload.TONGUE) {
+                wrap(m, vc, cam, target, r.p.kind(), pt, age);
+            }
         }
 
         bs.endBatch(RenderType.leash());
         ps.popPose();
+    }
+
+    /** Hebras enroscadas alrededor del cuerpo del objetivo: parece que esta amarrado. */
+    private static void wrap(Matrix4f m, VertexConsumer vc, Vec3 cam, Entity t, int kind, float pt, double time) {
+        Vec3 base = t.getPosition(pt);
+        double h = t.getBbHeight();
+        double rad = t.getBbWidth() * 0.5 + 0.1;
+        boolean scarf = kind == RopePayload.SCARF;
+        Strips st = new Strips(m, vc);
+        int n = 36;
+        for (int band = 0; band < 3; band++) {
+            Vec3[] pts = new Vec3[n + 1];
+            double phase = band * 2.094;
+            for (int i = 0; i <= n; i++) {
+                double u = (double) i / n;
+                double ang = phase + u * Math.PI * 5 + Math.sin(time * 0.1) * 0.15;
+                double r = rad * (1.0 + 0.06 * Math.sin(u * 20 + band));
+                pts[i] = base.add(Math.cos(ang) * r, h * (0.08 + 0.84 * u), Math.sin(ang) * r);
+            }
+            double w = scarf ? 0.05 : 0.032;
+            if (scarf) {
+                ribbon(st, cam, pts, null, -w, w, 0.85f, 0.86f, 0.80f);
+            } else {
+                ribbon(st, cam, pts, null, w * 0.9, w * 1.9, 0.15f, 0.9f, 1.0f);
+                ribbon(st, cam, pts, null, -w * 1.9, -w * 0.9, 0.15f, 0.9f, 1.0f);
+                ribbon(st, cam, pts, null, -w * 0.9, w * 0.9, 0.03f, 0.04f, 0.07f);
+            }
+        }
+    }
+
+    /** Punto de salida: la mano derecha (latigo y bufanda) o la boca (lengua). */
+    private static Vec3 origin(Entity owner, int kind, float pt) {
+        Vec3 look = owner.getViewVector(pt);
+        Vec3 f = new Vec3(look.x, 0, look.z);
+        f = f.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : f.normalize();
+        Vec3 right = new Vec3(-f.z, 0, f.x);
+        Vec3 eye = owner.getEyePosition(pt);
+        if (kind == RopePayload.TONGUE) return eye.add(f.scale(0.3)).add(0, -0.25, 0);
+        return eye.add(right.scale(0.34)).add(f.scale(0.4)).add(0, -0.6, 0);
     }
 
     /** Constructor de cintas (triangle strip) que une las tiras con vertices degenerados. */
@@ -134,7 +176,8 @@ public class RopeRenderer {
         Vec3 v = axis.cross(u).normalize();
         Strips st = new Strips(m, vc);
 
-        if (kind == RopePayload.TONGUE) {
+        if (kind == RopePayload.TONGUE || kind == RopePayload.SCARF) {
+            boolean scarf = kind == RopePayload.SCARF;
             // Lengua: una cinta ancha rosa con borde mas oscuro, un poco mas gruesa hacia la punta
             double sag = taut ? 0.0 : Math.min(0.5, len * 0.04);
             Vec3[] pts = new Vec3[SEGMENTS + 1];
@@ -142,12 +185,14 @@ public class RopeRenderer {
             for (int i = 0; i <= SEGMENTS; i++) {
                 double t = (double) i / SEGMENTS;
                 pts[i] = a.add(d.scale(t)).add(0, -sag * 4 * t * (1 - t), 0);
-                ws[i] = 0.8 + 0.6 * t;
+                ws[i] = scarf ? 1.0 + 0.25 * Math.sin(t * 9 + time * 0.4) : 0.8 + 0.6 * t;
             }
-            double w = 0.05;
-            ribbon(st, cam, pts, ws, -w, w, 0.98f, 0.45f, 0.62f);
-            ribbon(st, cam, pts, ws, w, w * 1.7, 0.62f, 0.14f, 0.30f);
-            ribbon(st, cam, pts, ws, -w * 1.7, -w, 0.62f, 0.14f, 0.30f);
+            double w = scarf ? 0.075 : 0.05;
+            float cr = scarf ? 0.85f : 0.98f, cg = scarf ? 0.86f : 0.45f, cb = scarf ? 0.80f : 0.62f;
+            float er = scarf ? 0.45f : 0.62f, eg = scarf ? 0.46f : 0.14f, eb = scarf ? 0.42f : 0.30f;
+            ribbon(st, cam, pts, ws, -w, w, cr, cg, cb);
+            ribbon(st, cam, pts, ws, w, w * 1.6, er, eg, eb);
+            ribbon(st, cam, pts, ws, -w * 1.6, -w, er, eg, eb);
             return;
         }
 

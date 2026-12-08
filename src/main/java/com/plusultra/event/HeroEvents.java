@@ -46,8 +46,15 @@ public class HeroEvents {
     public static void changeKarma(ServerPlayer p, int amount, String reason) {
         PlayerData d = p.getData(ModAttachments.PLAYER_DATA);
         int before = d.getKarma();
+        int lockBefore = d.getKarmaLock();
         d.addKarma(amount);
         int after = d.getKarma();
+        if (lockBefore == 0 && d.getKarmaLock() != 0) {
+            p.sendSystemMessage(Component.literal(d.getKarmaLock() > 0
+                            ? "Tu camino de HEROE se ha fijado: ya no puedes volverte villano. Llega a Heroe Numero 1!"
+                            : "Tu camino de VILLANO se ha fijado: ya no hay vuelta atras. Llega a Villano Supremo!")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
 
         p.displayClientMessage(Component.literal((amount > 0 ? "+" : "") + amount + " karma (" + reason + ")")
                 .withStyle(amount > 0 ? ChatFormatting.GREEN : ChatFormatting.RED), true);

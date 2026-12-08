@@ -17,7 +17,9 @@ import java.util.Map;
  * Temporal (no se guarda): energy, cooldowns, strain (sobrecarga), modos activos y cargas.
  */
 public class PlayerData {
+    /** Nivel maximo sin despertar. Al despertar el quirk el limite sube a AWAKENED_MAX_LEVEL. */
     public static final int MAX_LEVEL = 100;
+    public static final int AWAKENED_MAX_LEVEL = 150;
     /** Nivel minimo para poder despertar el quirk. */
     public static final int AWAKEN_LEVEL = 20;
     public static final int KARMA_LIMIT = 1000;
@@ -101,17 +103,19 @@ public class PlayerData {
     }
 
     /** Suma XP. Devuelve cuantos niveles subio (0 si ninguno). */
+    public int getMaxLevel() { return awakened ? AWAKENED_MAX_LEVEL : MAX_LEVEL; }
+
     public int addXp(int amount) {
-        if (level >= MAX_LEVEL) return 0;
+        if (level >= getMaxLevel()) return 0;
         xp += amount;
         int gained = 0;
-        while (level < MAX_LEVEL && xp >= xpToNext()) {
+        while (level < getMaxLevel() && xp >= xpToNext()) {
             xp -= xpToNext();
             level++;
             skillPoints++;
             gained++;
         }
-        if (level >= MAX_LEVEL) xp = 0;
+        if (level >= getMaxLevel()) xp = 0;
         if (gained > 0) energy = getMaxEnergy();
         return gained;
     }
@@ -160,8 +164,35 @@ public class PlayerData {
 
     /** Multiplicador de dano/efecto de las habilidades. */
     public double powerMultiplier() {
-        return 1.0 + (level - 1) * 0.03 + (hasSkill(Skills.POWER_UP) ? 0.25 : 0) + (awakened ? 0.5 : 0) + bonus(Skills.Effect.POWER);
+        return 1.0 + (level - 1) * 0.03 + (hasSkill(Skills.POWER_UP) ? 0.25 : 0) + (awakened ? 0.5 : 0) + bonus(Skills.Effect.POWER)
+                + comboBonus() + powerBoost;
     }
+
+    // ---------- Combos y cargas ----------
+
+    private int comboCount;
+    private long comboUntil;
+    private int comboLast = -1;
+    /** Bono temporal de poder (por ejemplo la carga de Fa Jin) para la habilidad que se esta usando. */
+    private double powerBoost;
+
+    public int getComboCount() { return comboCount; }
+    public long getComboUntil() { return comboUntil; }
+    public int getComboLast() { return comboLast; }
+
+    public void setCombo(int count, long until, int last) {
+        this.comboCount = count;
+        this.comboUntil = until;
+        this.comboLast = last;
+    }
+
+    public void resetCombo() { setCombo(0, 0, -1); }
+
+    /** +7% de poder por cada golpe encadenado a partir del segundo (maximo +50%). */
+    public double comboBonus() { return Math.min(0.5, 0.07 * Math.max(0, comboCount - 1)); }
+
+    public double getPowerBoost() { return powerBoost; }
+    public void setPowerBoost(double v) { powerBoost = v; }
 
     // ---------- Sobrecarga ----------
 
@@ -260,8 +291,37 @@ public class PlayerData {
 
     public int getKarma() { return karma; }
 
+    /** El karma se bloquea al llegar a +-800 (Heroe / Villano): ya no puedes pasarte al otro bando. */
+    public static final int KARMA_LOCK_AT = 800;
+    /** Piso del karma bloqueado: no puede bajar de +-500 hasta llegar a Heroe Numero 1 / Villano Supremo. */
+    public static final int KARMA_LOCK_FLOOR = 500;
+
     public void addKarma(int amount) {
         karma = Math.max(-KARMA_LIMIT, Math.min(KARMA_LIMIT, karma + amount));
+        if (!isKarmaLockEnabled()) return;
+        if (karma >= KARMA_LOCK_AT) addAchievement("lock_hero");
+        if (karma <= -KARMA_LOCK_AT) addAchievement("lock_villain");
+        if (achievements.contains("lock_hero")) karma = Math.max(karma, KARMA_LOCK_FLOOR);
+        if (achievements.contains("lock_villain")) karma = Math.min(karma, -KARMA_LOCK_FLOOR);
+    }
+
+    /** 1 = camino de heroe bloqueado, -1 = camino de villano bloqueado, 0 = libre. (Se guarda como marca en la lista de logros.) */
+    public int getKarmaLock() {
+        if (!isKarmaLockEnabled()) return 0;
+        return achievements.contains("lock_hero") ? 1 : achievements.contains("lock_villain") ? -1 : 0;
+    }
+
+    public boolean isKarmaLockEnabled() { return !achievements.contains("lock_off"); }
+
+    /** Activa o desactiva la opcion del bloqueo de karma. Al desactivarla se libera el bloqueo actual. */
+    public void setKarmaLockEnabled(boolean on) {
+        if (on) {
+            achievements.remove("lock_off");
+        } else {
+            if (!achievements.contains("lock_off")) achievements.add("lock_off");
+            achievements.remove("lock_hero");
+            achievements.remove("lock_villain");
+        }
     }
 
     // ---------- Set de movimientos (loadout) ----------

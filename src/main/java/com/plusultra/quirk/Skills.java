@@ -18,7 +18,7 @@ public class Skills {
     public static final String MASTERY = "mastery";
 
     /** Efecto numerico de una skill (se suman todas las que tengas). NONE = efecto fijo programado aparte. */
-    public enum Effect { NONE, POWER, COOLDOWN, COST, REGEN, ENERGY, STRAIN }
+    public enum Effect { NONE, POWER, COOLDOWN, COST, REGEN, ENERGY, STRAIN, TOGGLE }
 
     /**
      * @param quirk    "" = general; si no, solo disponible para ese quirk
@@ -27,6 +27,9 @@ public class Skills {
     public record Skill(String id, String name, String description, int cost, int minLevel,
                         String quirk, String requires, Effect effect, double value) {
         public boolean availableFor(String quirkId) { return quirk.isEmpty() || quirk.equals(quirkId); }
+
+        /** Las skills "awk_" solo se pueden comprar con el quirk despertado. */
+        public boolean awakenedOnly() { return id.startsWith("awk_"); }
     }
 
     public static final Map<String, Skill> ALL = new LinkedHashMap<>();
@@ -43,8 +46,22 @@ public class Skills {
         reg(new Skill(ENDURANCE, "Cuerpo templado", "Las penalizaciones por sobrecarga pegan la mitad", 3, 14, "", "", Effect.NONE, 0));
         reg(new Skill(EFFICIENCY, "Uso eficiente", "Tus habilidades cuestan 20% menos energia", 3, 18, "", "", Effect.NONE, 0));
         gen("deep_reserves", "Reservas profundas", "+80 de energia maxima", 3, 22, ENERGY_UP, Effect.ENERGY, 80);
+        gen("aura_control1", "Control de aura", "Los modos activos gastan 15% menos energia", 2, 10, "", Effect.TOGGLE, 0.15);
+        gen("aura_control2", "Aura serena", "Los modos activos gastan 15% menos energia (extra)", 3, 25, "aura_control1", Effect.TOGGLE, 0.15);
         gen("combo_master", "Maestro de combos", "Tus habilidades cuestan 10% menos energia", 3, 24, EFFICIENCY, Effect.COST, 0.10);
         reg(new Skill(MASTERY, "Maestria", "25% menos sobrecarga y te recuperas mejor", 5, 30, "", "", Effect.NONE, 0));
+
+        // ---- Solo con el quirk despertado (permiten pasar del nivel 100 hasta el 150) ----
+        gen("awk_power1", "Poder despierto", "+20% de poder", 4, 40, "", Effect.POWER, 0.20);
+        gen("awk_power2", "Poder desbordado", "+25% de poder", 5, 70, "awk_power1", Effect.POWER, 0.25);
+        gen("awk_power3", "Mas alla del limite", "+30% de poder", 6, 110, "awk_power2", Effect.POWER, 0.30);
+        gen("awk_energy", "Pozo sin fondo", "+150 de energia maxima", 4, 50, "", Effect.ENERGY, 150);
+        gen("awk_regen", "Flujo constante", "+0.15 de regeneracion de energia por tick", 4, 60, "awk_energy", Effect.REGEN, 0.15);
+        gen("awk_cd1", "Instinto despierto", "Recargas 15% mas cortas", 4, 55, "", Effect.COOLDOWN, 0.15);
+        gen("awk_cd2", "Reflejos perfectos", "Recargas 15% mas cortas", 5, 100, "awk_cd1", Effect.COOLDOWN, 0.15);
+        gen("awk_strain", "Cuerpo adaptado", "25% menos sobrecarga", 4, 65, "", Effect.STRAIN, 0.25);
+        gen("awk_cost", "Flujo perfecto", "Habilidades cuestan 10% menos", 5, 80, "", Effect.COST, 0.10);
+        gen("awk_aura", "Aura despierta", "Los modos activos gastan 20% menos energia", 5, 90, "", Effect.TOGGLE, 0.20);
 
         // ---- Unicas de cada quirk (3 por quirk, en cadena) ----
         trio("one_for_all", "ofa",
@@ -95,6 +112,38 @@ public class Skills {
                 "Musculos de acero", "+10% de poder", Effect.POWER, 0.10,
                 "Resistencia", "+60 de energia maxima", Effect.ENERGY, 60,
                 "Fuerza sin limites", "+20% de poder", Effect.POWER, 0.20);
+        trio("hellflame", "hel",
+                "Llama obstinada", "+10% de poder", Effect.POWER, 0.10,
+                "Calor controlado", "15% menos sobrecarga", Effect.STRAIN, 0.15,
+                "Numero 1", "+15% de poder", Effect.POWER, 0.15);
+        trio("fierce_wings", "fiw",
+                "Plumas resistentes", "Recargas 10% mas cortas", Effect.COOLDOWN, 0.10,
+                "Velocidad maxima", "Habilidades cuestan 10% menos", Effect.COST, 0.10,
+                "Alas rojas", "+15% de poder", Effect.POWER, 0.15);
+        trio("permeation", "per",
+                "Cuerpo ligero", "15% menos sobrecarga", Effect.STRAIN, 0.15,
+                "Reflejos", "Recargas 10% mas cortas", Effect.COOLDOWN, 0.10,
+                "Sonrisa de heroe", "+15% de poder", Effect.POWER, 0.15);
+        trio("erasure", "era",
+                "Ojos entrenados", "20% menos sobrecarga", Effect.STRAIN, 0.20,
+                "Tactica", "Habilidades cuestan 10% menos", Effect.COST, 0.10,
+                "Heroe en las sombras", "Recargas 12% mas cortas", Effect.COOLDOWN, 0.12);
+        trio("transform", "tra",
+                "Obsesion", "+10% de poder", Effect.POWER, 0.10,
+                "Sed de sangre", "+0.06 de regeneracion de energia", Effect.REGEN, 0.06,
+                "Amor retorcido", "Recargas 12% mas cortas", Effect.COOLDOWN, 0.12);
+        trio("cremation", "cre",
+                "Piel quemada", "15% menos sobrecarga", Effect.STRAIN, 0.15,
+                "Llama azul pura", "+15% de poder", Effect.POWER, 0.15,
+                "Cenizas del pasado", "+60 de energia maxima", Effect.ENERGY, 60);
+        trio("decay", "dcy",
+                "Cinco dedos", "+10% de poder", Effect.POWER, 0.10,
+                "Piel agrietada", "20% menos sobrecarga", Effect.STRAIN, 0.20,
+                "Desintegracion total", "+20% de poder", Effect.POWER, 0.20);
+        trio("overhaul", "ovh",
+                "Reconstruccion", "Habilidades cuestan 10% menos", Effect.COST, 0.10,
+                "Mente fria", "Recargas 10% mas cortas", Effect.COOLDOWN, 0.10,
+                "Cirugia perfecta", "+15% de poder", Effect.POWER, 0.15);
     }
 
     private static void reg(Skill s) { ALL.put(s.id(), s); }

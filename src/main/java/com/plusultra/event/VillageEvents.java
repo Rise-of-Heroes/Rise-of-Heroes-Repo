@@ -109,6 +109,9 @@ public class VillageEvents {
             p.displayClientMessage(Component.literal("Te descubrieron!").withStyle(ChatFormatting.RED), true);
             HeroEvents.changeKarma(p, tier > 0 ? -15 : -10, "robo fallido");
             if (key != null) d.addVillageRep(key, -18);
+            // Te descubrieron: durante 1 minuto los aldeanos de la zona te persiguen
+            d.setMark("wanted", now + 1200);
+            p.sendSystemMessage(Component.literal("Los aldeanos te persiguen!").withStyle(ChatFormatting.RED));
             for (IronGolem g : level.getEntitiesOfClass(IronGolem.class, p.getBoundingBox().inflate(16))) {
                 if (g.getTarget() == null) g.setTarget(p);
             }
